@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shopify Master Activity &amp; Audit Logs</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div>
+          <p class="eyebrow">Centralized Multi-Store Audit Console</p>
+          <h1>Master Activity &amp; Audit Logs</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="tz-pill" title="All UI timestamps formatted in Asia/Kolkata while stored canonically in UTC">
+            Timezone: IST (Asia/Kolkata)
+          </span>
+          <button type="button" id="open-connect-btn" class="btn btn-secondary">
+            + Connect Store
+          </button>
+          <button type="button" id="refresh-btn" class="btn btn-primary">
+            Refresh
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-grid">
+      <section class="kpi-grid" aria-label="Audit metrics summary">
+        <article class="kpi-card">
+          <p class="kpi-label">Total Logged Events</p>
+          <p class="kpi-value" id="kpi-total-events">-</p>
+          <p class="kpi-sub" id="kpi-latest-event">Latest: -</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Connected Stores</p>
+          <p class="kpi-value" id="kpi-stores">-</p>
+          <p class="kpi-sub" id="kpi-active-stores">Active with events: -</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Before / After Diffs</p>
+          <p class="kpi-value" id="kpi-diffs">-</p>
+          <p class="kpi-sub">Computed via persisted snapshots</p>
+        </article>
+        <article class="kpi-card kpi-card-warn">
+          <p class="kpi-label">Missing Staff Attribution</p>
+          <p class="kpi-value" id="kpi-unknown-actor">-</p>
+          <p class="kpi-sub">Standard Shopify webhooks omit Admin user</p>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="stores-heading">
+        <div class="panel-header">
+          <h2 id="stores-heading">Connected Shopify Stores</h2>
+          <span class="muted-note">Secrets masked at rest &amp; in API</span>
+        </div>
+        <div id="stores-strip" class="stores-strip"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="timeline-heading">
+        <div class="panel-header">
+          <h2 id="timeline-heading">Unified Activity Timeline</h2>
+          <span id="results-count" class="muted-note">Loading...</span>
+        </div>
+
+        <form id="filters-form" class="filters-bar" aria-label="Filter activity events">
+          <label class="field">
+            <span>Store</span>
+            <select id="filter-store" name="storeId">
+              <option value="">All stores</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="filter-category" name="category">
+              <option value="">All categories</option>
+              <option value="catalog">Catalog</option>
+              <option value="inventory">Inventory</option>
+              <option value="orders">Orders</option>
+              <option value="app">App</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Topic</span>
+            <select id="filter-topic" name="topic">
+              <option value="">All topics</option>
+              <option value="products/create">products/create</option>
+              <option value="products/update">products/update</option>
+              <option value="inventory_levels/update">inventory_levels/update</option>
+              <option value="orders/create">orders/create</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Actor Type</span>
+            <select id="filter-actor" name="actorType">
+              <option value="">All actors</option>
+              <option value="merchant_admin">Merchant Admin</option>
+              <option value="app">App / Middleware</option>
+              <option value="customer">Customer</option>
+              <option value="unknown">Unknown (Source Omitted)</option>
+            </select>
+          </label>
+          <label class="field field-search">
+            <span>Search</span>
+            <input
+              id="filter-search"
+              name="search"
+              type="search"
+              placeholder="Title, GID, actor, or summary..."
+            />
+          </label>
+          <div class="filter-actions">
+            <button type="button" id="reset-filters-btn" class="btn btn-ghost">Reset</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="events-table">
+            <thead>
+              <tr>
+                <th>Time (IST)</th>
+                <th>Store</th>
+                <th>Topic &amp; Summary</th>
+                <th>Resource</th>
+                <th>Actor Attribution</th>
+                <th>Changes</th>
+                <th class="col-action">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-state" class="empty-state" hidden>
+          No activity records matched the selected filters.
+        </div>
+      </section>
+    </main>
+
+    <!-- Native Modal Dialog for Event Diff & Payload Inspector -->
+    <dialog id="detail-dialog" closedby="any" aria-labelledby="detail-title">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow" id="detail-topic">EVENT DETAIL</p>
+          <h2 id="detail-title">Activity Inspector</h2>
+        </div>
+        <button type="button" id="close-detail-btn" class="btn btn-ghost" aria-label="Close inspector">
+          Close
+        </button>
+      </div>
+      <div id="detail-body" class="dialog-body"></div>
+    </dialog>
+
+    <!-- Native Modal Dialog for Multi-Store Onboarding -->
+    <dialog id="connect-dialog" closedby="any" aria-labelledby="connect-title">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Multi-Store Onboarding</p>
+          <h2 id="connect-title">Connect Shopify Store</h2>
+        </div>
+        <button type="button" id="close-connect-btn" class="btn btn-ghost" aria-label="Close connect store modal">
+          Close
+        </button>
+      </div>
+      <form id="connect-form" class="dialog-body connect-form">
+        <label class="field">
+          <span>Shop Domain (*.myshopify.com)</span>
+          <input
+            name="shopDomain"
+            type="text"
+            required
+            autofocus
+            placeholder="brand-store.myshopify.com"
+          />
+        </label>
+        <label class="field">
+          <span>Display Name</span>
+          <input name="displayName" type="text" placeholder="Brand Flagship India" />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Environment</span>
+            <select name="environment">
+              <option value="production">Production</option>
+              <option value="staging">Staging</option>
+              <option value="development">Development</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>API Version</span>
+            <input name="apiVersion" type="text" value="2026-10" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Webhook Signing Secret (min 8 chars)</span>
+          <input
+            name="webhookSecret"
+            type="password"
+            minlength="8"
+            required
+            placeholder="Secret used to verify X-Shopify-Hmac-Sha256"
+          />
+        </label>
+        <p id="connect-status" class="form-status" hidden></p>
+        <div class="dialog-footer">
+          <button type="button" id="cancel-connect-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Store Connection</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+

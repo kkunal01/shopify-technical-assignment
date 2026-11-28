@@ -1,0 +1,210 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */{
+  "sections": {
+    "hero_jVaWmY": {
+      "type": "hero",
+      "blocks": {
+        "text_YLPk4p": {
+          "type": "text",
+          "name": "t:names.heading",
+          "settings": {
+            "text": "<p>Browse our latest products</p>",
+            "text_color": "{{ settings.color_palette.background }}",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "button_H9gpTf": {
+          "type": "button",
+          "name": "t:names.button",
+          "settings": {
+            "label": "Shop all",
+            "link": "shopify://collections/all",
+            "open_in_new_tab": false,
+            "style_class": "button-custom",
+            "custom_button_background": "rgba(0,0,0,0)",
+            "custom_button_text": "{{ settings.color_palette.background }}",
+            "custom_button_border": "{{ settings.color_palette.background }}",
+            "width": "fit-content",
+            "custom_width": 100,
+            "width_mobile": "fit-content",
+            "custom_width_mobile": 100
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "text_YLPk4p",
+        "button_H9gpTf"
+      ],
+      "name": "t:names.hero",
+      "settings": {
+        "media_type_1": "image",
+        "media_type_2": "image",
+        "stack_media_on_mobile": false,
+        "custom_mobile_media": false,
+        "media_type_1_mobile": "image",
+        "media_type_2_mobile": "image",
+        "open_in_new_tab": false,
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "space-between",
+        "vertical_alignment": "flex-end",
+        "align_baseline": true,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "flex-end",
+        "gap": 24,
+        "section_width": "page-width",
+        "section_height": "small",
+        "section_height_custom": 42,
+        "background_color": "rgba(0,0,0,0)",
+        "toggle_overlay": true,
+        "overlay_color": "#12121266",
+        "overlay_style": "solid",
+        "gradient_direction": "to bottom",
+        "blurred_reflection": false,
+        "reflection_opacity": 75,
+        "padding-block-start": 48,
+        "padding-block-end": 40
+      }
+    },
+    "ml_products": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "products",
+        "heading": "Featured Products Slider",
+        "subheading": "Dynamic product cards with price, compare-at pricing, and missing-image fallback.",
+        "show_view_all": true,
+        "cta_text": "View all products",
+        "cta_url": "shopify://collections/all",
+        "max_items": 6,
+        "desktop_columns": 3,
+        "mobile_card_sizing": "1.25",
+        "card_spacing": 16,
+        "enable_slider": true,
+        "show_arrows": true,
+        "background_color": "#ffffff",
+        "text_color": "#121212",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "ml_collections": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "collections",
+        "heading": "Shop by Collection",
+        "subheading": "Curated store collections with optional descriptions.",
+        "show_view_all": true,
+        "cta_text": "All collections",
+        "cta_url": "shopify://collections",
+        "max_items": 4,
+        "desktop_columns": 2,
+        "mobile_card_sizing": "1.25",
+        "card_spacing": 20,
+        "enable_slider": true,
+        "show_arrows": true,
+        "background_color": "#f6f6f4",
+        "text_color": "#121212",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "ml_articles": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "articles",
+        "blog": "news",
+        "heading": "Latest Journal Articles",
+        "subheading": "Stories, care tips, and updates from our blog.",
+        "show_view_all": true,
+        "cta_text": "Read all posts",
+        "cta_url": "shopify://blogs/news",
+        "max_items": 4,
+        "desktop_columns": 2,
+        "mobile_card_sizing": "1",
+        "card_spacing": 18,
+        "enable_slider": true,
+        "show_arrows": true,
+        "background_color": "#ffffff",
+        "text_color": "#121212",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "ml_pages": {
+      "type": "multipurpose-listing",
+      "blocks": {
+        "page_about": {
+          "type": "page_item",
+          "settings": {
+            "page": "about-us"
+          }
+        },
+        "page_shipping": {
+          "type": "page_item",
+          "settings": {
+            "page": "shipping-returns"
+          }
+        },
+        "page_care": {
+          "type": "page_item",
+          "settings": {
+            "page": "care-guide"
+          }
+        }
+      },
+      "block_order": [
+        "page_about",
+        "page_shipping",
+        "page_care"
+      ],
+      "settings": {
+        "content_type": "pages",
+        "heading": "Store Guides & Pages",
+        "subheading": "Learn about our materials, shipping, and care instructions.",
+        "show_view_all": false,
+        "max_items": 4,
+        "desktop_columns": 2,
+        "mobile_card_sizing": "1.25",
+        "card_spacing": 16,
+        "enable_slider": true,
+        "show_arrows": true,
+        "background_color": "#161616",
+        "text_color": "#f5f5f3",
+        "padding_top": 44,
+        "padding_bottom": 44
+      }
+    }
+  },
+  "order": [
+    "hero_jVaWmY",
+    "ml_products",
+    "ml_collections",
+    "ml_articles",
+    "ml_pages"
+  ]
+}

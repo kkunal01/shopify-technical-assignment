@@ -1,0 +1,164 @@
+{
+  "info": {
+    "name": "Shopify Part 2 Backend (Admin GraphQL + Webhooks)",
+    "_postman_id": "a7f14b26-8451-4091-b3ea-4490d8170210",
+    "description": "Postman v2.1 collection for Part 2 Shopify Admin GraphQL product/inventory APIs and raw-body HMAC webhook testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "productId", "value": "" },
+    { "key": "cursor", "value": "" },
+    { "key": "webhookSecret", "value": "replace_with_shopify_webhook_secret" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "List Products (Active, First 10)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.pagination?.nextCursor) {",
+              "  pm.collectionVariables.set('cursor', json.pagination.nextCursor);",
+              "}",
+              "if (json?.data?.[0]?.legacyId) {",
+              "  pm.collectionVariables.set('productId', json.data[0].legacyId);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=10&status=ACTIVE",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products"],
+          "query": [
+            { "key": "limit", "value": "10" },
+            { "key": "status", "value": "ACTIVE" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Products (Next Cursor Page)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=10&after={{cursor}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products"],
+          "query": [
+            { "key": "limit", "value": "10" },
+            { "key": "after", "value": "{{cursor}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Product By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Create Product + Inventory",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.legacyId) {",
+              "  pm.collectionVariables.set('productId', json.data.legacyId);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Walnut Desk Organizer\",\n  \"descriptionHtml\": \"<p>Hand-finished desk tray for pens and accessories.</p>\",\n  \"vendor\": \"MC Affine\",\n  \"productType\": \"Desk Accessories\",\n  \"status\": \"DRAFT\",\n  \"tags\": [\"desk\", \"organizer\"],\n  \"price\": \"599.00\",\n  \"sku\": \"WDO-001\",\n  \"quantity\": 15\n}"
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "Update Product + Variant + Inventory",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Walnut Desk Organizer (Edition 2)\",\n  \"price\": \"649.00\",\n  \"quantity\": 24,\n  \"inventoryReason\": \"correction\"\n}"
+        },
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "Webhook: products/update (HMAC Signed)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const secret = pm.collectionVariables.get('webhookSecret');",
+              "const rawBody = pm.request.body.raw;",
+              "const hmac = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Base64);",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Hmac-Sha256', value: hmac });",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Webhook-Id', value: pm.variables.replaceIn('{{$guid}}') });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Shopify-Topic", "value": "products/update" },
+          { "key": "X-Shopify-Shop-Domain", "value": "mc-affine-assignment.myshopify.com" },
+          { "key": "X-Shopify-API-Version", "value": "2026-10" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 88200123456,\n  \"admin_graphql_api_id\": \"gid://shopify/Product/88200123456\",\n  \"title\": \"Walnut Desk Organizer (Edition 2)\",\n  \"handle\": \"walnut-desk-organizer\",\n  \"status\": \"draft\",\n  \"updated_at\": \"2026-11-28T11:30:00Z\",\n  \"variants\": [\n    {\n      \"id\": 46574017478835,\n      \"price\": \"649.00\",\n      \"sku\": \"WDO-001\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/webhooks/products-update"
+      }
+    },
+    {
+      "name": "List Verified Webhook Deliveries",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/webhooks/events"
+      }
+    }
+  ]
+}
+

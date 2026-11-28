@@ -1,0 +1,226 @@
+{%- doc -%}
+  Renders a single card inside the Multipurpose Listing section.
+  Supports four Shopify content types: products, collections, articles, and pages.
+
+  @param {string} card_type - One of 'products', 'collections', 'articles', 'pages'
+  @param {object} item - The Shopify product, collection, article, or page object
+  @param {number} card_index - 1-based position of the card in the list
+  @param {number} total_count - Total number of cards rendered in the list
+  @param {number} desktop_columns - Desktop columns per row (used for image sizes & priority)
+  @param {string} mobile_card_mode - Mobile card width setting ('1', '1.25', '2')
+  @param {boolean} is_slider - Whether slider mode is enabled
+  @param {image} [custom_image] - Optional image override (used for page blocks)
+  @param {string} [custom_excerpt] - Optional excerpt override (used for page blocks)
+  @param {string} [shopify_attributes] - Optional block.shopify_attributes string
+{%- enddoc -%}
+
+{%- liquid
+  assign card_title = ''
+  assign card_url = ''
+  assign card_image = blank
+  assign fallback_asset = ''
+  assign card_excerpt = ''
+  assign card_date = ''
+  assign card_date_iso = ''
+  assign card_price = ''
+  assign card_compare_price = ''
+  assign show_compare_price = false
+  assign show_sold_out = false
+
+  case card_type
+    when 'products'
+      assign card_title = item.title
+      assign card_url = item.url
+      assign card_image = item.featured_media.preview_image | default: item.featured_image
+      assign active_variant = item.selected_or_first_available_variant
+      assign item_price = active_variant.price | default: item.price
+      assign item_compare = active_variant.compare_at_price | default: item.compare_at_price
+      if item_price != blank
+        assign card_price = item_price | money
+      endif
+      if item_compare != blank and item_compare > item_price
+        assign show_compare_price = true
+        assign card_compare_price = item_compare | money
+      endif
+      if item.available == false
+        assign show_sold_out = true
+      endif
+
+    when 'collections'
+      assign card_title = item.title
+      assign card_url = item.url
+      assign card_image = item.image | default: item.featured_image
+      if item.description != blank
+        assign card_excerpt = item.description | strip_html | strip | truncate: 110
+      endif
+
+    when 'articles'
+      assign card_title = item.title
+      assign card_url = item.url
+      assign card_image = item.image
+      if card_image == blank
+        assign fallback_asset = 'ml-article-cotton.jpg'
+      endif
+      if item.published_at != blank
+        assign card_date = item.published_at | date: '%b %d, %Y'
+        assign card_date_iso = item.published_at | date: '%Y-%m-%d'
+      endif
+      assign raw_excerpt = item.excerpt_or_content | strip_html | strip
+      if raw_excerpt != blank
+        assign card_excerpt = raw_excerpt | truncate: 110
+      endif
+
+    when 'pages'
+      assign card_title = item.title
+      assign card_url = item.url
+      assign card_image = custom_image | default: item.metafields.custom.featured_image.value
+      if card_image == blank
+        if item.handle contains 'about'
+          assign fallback_asset = 'ml-page-about.jpg'
+        elsif item.handle contains 'shipping' or item.handle contains 'return'
+          assign fallback_asset = 'ml-page-shipping.jpg'
+        elsif item.handle contains 'care'
+          assign fallback_asset = 'ml-page-care.jpg'
+        endif
+      endif
+      assign raw_page_excerpt = custom_excerpt | default: item.metafields.custom.excerpt.value | default: item.content
+      assign clean_page_excerpt = raw_page_excerpt | strip_html | strip
+      if clean_page_excerpt != blank
+        assign card_excerpt = clean_page_excerpt | truncate: 110
+      endif
+  endcase
+
+  case mobile_card_mode
+    when '2'
+      assign mobile_sizes = '(max-width: 749px) 46vw'
+    when '1.25'
+      assign mobile_sizes = '(max-width: 749px) 74vw'
+    else
+      assign mobile_sizes = '(max-width: 749px) 88vw'
+  endcase
+
+  assign desktop_vw = 100 | divided_by: desktop_columns
+  assign image_sizes = mobile_sizes | append: ', (max-width: 1023px) 45vw, ' | append: desktop_vw | append: 'vw'
+
+  assign is_offscreen_slide = false
+  if is_slider and card_index > desktop_columns
+    assign is_offscreen_slide = true
+  endif
+-%}
+
+{%- if card_title != blank and card_url != blank -%}
+  <article
+    class="ml-card ml-card--{{ card_type }}"
+    {% if is_slider %}
+      role="group"
+      aria-roledescription="slide"
+      aria-label="{{ card_index }} of {{ total_count }}: {{ card_title | escape }}"
+    {% else %}
+      role="listitem"
+    {% endif %}
+    data-ml-card
+    data-card-index="{{ card_index }}"
+    {{ shopify_attributes }}
+  >
+    <div class="ml-card__media">
+      {%- if card_image != blank -%}
+        {%- assign image_alt = card_image.alt | default: card_title | escape -%}
+        {%- if is_offscreen_slide -%}
+          {{
+            card_image
+            | image_url: width: 960
+            | image_tag:
+              widths: '300, 480, 720, 960',
+              sizes: image_sizes,
+              alt: image_alt,
+              loading: 'lazy',
+              decoding: 'async',
+              fetchpriority: 'low',
+              class: 'ml-card__img'
+          }}
+        {%- else -%}
+          {{
+            card_image
+            | image_url: width: 960
+            | image_tag:
+              widths: '300, 480, 720, 960',
+              sizes: image_sizes,
+              alt: image_alt,
+              loading: 'lazy',
+              decoding: 'async',
+              class: 'ml-card__img'
+          }}
+        {%- endif -%}
+      {%- elsif fallback_asset != blank -%}
+        <img
+          src="{{ fallback_asset | asset_url }}"
+          alt="{{ card_title | escape }}"
+          width="1200"
+          height="900"
+          loading="lazy"
+          decoding="async"
+          {% if is_offscreen_slide %}fetchpriority="low"{% endif %}
+          class="ml-card__img"
+        >
+      {%- else -%}
+        <div class="ml-card__placeholder" aria-hidden="true">
+          <svg
+            class="ml-card__placeholder-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            focusable="false"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <circle cx="8.5" cy="9.5" r="1.5"></circle>
+            <path d="M21 16l-5-5-4 4-2-2-7 7"></path>
+          </svg>
+        </div>
+      {%- endif -%}
+
+      {%- if card_type == 'products' -%}
+        {%- if show_sold_out -%}
+          <span class="ml-card__badge ml-card__badge--sold-out">Sold out</span>
+        {%- elsif show_compare_price -%}
+          <span class="ml-card__badge ml-card__badge--sale">Sale</span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    <div class="ml-card__body">
+      {%- if card_type == 'articles' and card_date != blank -%}
+        <time class="ml-card__meta" datetime="{{ card_date_iso }}">{{ card_date }}</time>
+      {%- endif -%}
+
+      <h3 class="ml-card__title">
+        <a class="ml-card__link" href="{{ card_url }}">
+          {{ card_title | escape }}
+        </a>
+      </h3>
+
+      {%- if card_type == 'products' and item.metafields.custom.material_note.value != blank -%}
+        <p class="ml-card__attribute">{{ item.metafields.custom.material_note.value | escape }}</p>
+      {%- elsif card_type == 'collections' and item.metafields.custom.promo_tagline.value != blank -%}
+        <p class="ml-card__attribute">{{ item.metafields.custom.promo_tagline.value | escape }}</p>
+      {%- endif -%}
+
+      {%- if card_type == 'products' and card_price != blank -%}
+        <div class="ml-card__price-row">
+          <span class="ml-card__price{% if show_compare_price %} ml-card__price--sale{% endif %}">
+            <span class="ml-visually-hidden">{% if show_compare_price %}Sale price: {% else %}Price: {% endif %}</span>
+            {{ card_price }}
+          </span>
+          {%- if show_compare_price -%}
+            <s class="ml-card__compare-price">
+              <span class="ml-visually-hidden">Regular price: </span>
+              {{ card_compare_price }}
+            </s>
+          {%- endif -%}
+        </div>
+      {%- elsif card_excerpt != blank -%}
+        <p class="ml-card__excerpt">{{ card_excerpt | escape }}</p>
+      {%- endif -%}
+    </div>
+  </article>
+{%- endif -%}

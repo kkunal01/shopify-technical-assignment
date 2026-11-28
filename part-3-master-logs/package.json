@@ -1,0 +1,22 @@
+{
+  "name": "shopify-part-3-master-logs",
+  "version": "1.0.0",
+  "description": "Centralized multi-store Shopify Master Activity & Audit Logs MVP with SQLite, HMAC webhook verification, actor attribution, and before/after diffs.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/index.js",
+    "dev": "node --no-warnings --watch src/index.js",
+    "seed": "node --no-warnings scripts/seed.js",
+    "test": "node --no-warnings --test tests/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "zod": "^3.24.2"
+  }
+}
+
